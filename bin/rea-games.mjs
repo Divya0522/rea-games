@@ -113,17 +113,34 @@ async function main() {
     return;
   }
   if (cmd === "verify") {
-    const positional = [];
-    let portName = null;
-    let portMissing = false;
-    for (let i = 0; i < rest.length; i++) {
-      const a = rest[i];
-      if (a === "--port" || a.startsWith("--port=")) {
-        const v = a === "--port" ? rest[++i] : a.slice("--port=".length);
-        if (v && !v.startsWith("-")) portName = v;
-        else portMissing = true;
-      } else positional.push(a);
-    }
+   const positional = [];
+   let portName = null;
+   let portMissing = false;
+   let portSeen = false;
+
+   for (let i = 0; i < rest.length; i++) {
+     const a = rest[i];
+
+     if (a === "--port" || a.startsWith("--port=")) {
+       const v = a === "--port" ? rest[++i] : a.slice("--port=".length);
+
+       if (portSeen) {
+         const currentPort = v && !v.startsWith("-") ? v : "";
+         console.error(
+           `rea-games: verify takes one --port, got: ${[portName, currentPort].filter(Boolean).join(" ")}`,
+         );
+         process.exitCode = 2;
+         return;
+       }
+
+       portSeen = true;
+
+       if (v && !v.startsWith("-")) portName = v;
+       else portMissing = true;
+     } else {
+       positional.push(a);
+     }
+   }
     if (positional.length > 1) {
       console.error(`rea-games: verify takes one game (or all), got: ${positional.join(" ")}`);
       process.exitCode = 2;

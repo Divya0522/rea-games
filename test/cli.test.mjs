@@ -282,6 +282,20 @@ test("verify and pack with a second game name exit 2 before anything runs", () =
     assert.deepEqual(fs.readdirSync(r.cases("aaa")), before);
   });
 });
+test("verify with a second --port exits 2 before anything runs", () => {
+  withRoot(two, (r) => {
+    for (const args of [
+      ["verify", "aaa", "--port", "godot", "--port", "web"],
+      ["verify", "aaa", "--port=godot", "--port", "web"],
+    ]) {
+      const x = r.run(...args);
+
+      assert.equal(x.status, 2);
+      assert.equal(x.stderr.trim(), "rea-games: verify takes one --port, got: godot web");
+      assert.equal(x.stdout, "");
+    }
+  });
+});
 
 test("verify reads --port=<name> like --port <name>", () => {
   withRoot(two, (r) => {
